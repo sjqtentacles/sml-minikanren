@@ -1,0 +1,10 @@
+(* Test executable basis: the miniKanren library (which pulls in the vendored
+ * sml-stream substrate) plus the harness and runner. *)
+$(SML_LIB)/basis/basis.mlb
+
+../src/minikanren.mlb
+
+harness.sml
+test.sml
+entry.sml
+main.sml

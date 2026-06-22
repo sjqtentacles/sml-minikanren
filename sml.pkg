@@ -1,0 +1,5 @@
+package github.com/sjqtentacles/sml-minikanren
+
+require {
+  github.com/sjqtentacles/sml-stream
+}
