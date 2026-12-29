@@ -108,6 +108,45 @@ struct
                                 appendo (a, b, c) ]))))))
 
       (* ----------------------------------------------------------------- *)
+      val () = Harness.section "fairness between branches"
+      (* Recursion under fresh only, with no answer: it never ends by itself.
+         [turn] stops a search that never leaves such a branch, so that a
+         failure is reported instead of a hang. *)
+      exception Starved
+      fun guarded name (expected, query) =
+        let
+          val steps = ref 0
+          fun turn g = fn st => (steps := !steps + 1;
+                                 if !steps > 10000 then raise Starved else g st)
+        in
+          checkTerms name (expected, query turn handle Starved => [s "starved"])
+        end
+      fun loopo turn x = turn (fn st => fresh (fn y => loopo turn y) st)
+      (* q is (tag), (tag tag), ...: answers for ever *)
+      fun tagso turn (tag, q) = turn (fn st =>
+        disj [ q == lst [tag],
+               fresh (fn d => conj [ q == Pair (tag, d), tagso turn (tag, d) ]) ] st)
+      val () = guarded "a looping first branch does not hide the second"
+                 ([n 1], fn turn => MiniKanren.run 1 (fn q =>
+                    disj [ loopo turn q, q == n 1 ]))
+      val () = guarded "a looping last branch does not hide the first"
+                 ([n 1], fn turn => MiniKanren.run 1 (fn q =>
+                    disj [ q == n 1, loopo turn q ]))
+      val () = guarded "a looping middle branch in conde"
+                 ([n 1, n 2], fn turn => MiniKanren.run 2 (fn q =>
+                    conde [ [q == n 1], [loopo turn q], [q == n 2] ]))
+      val () =
+        let
+          val answers = MiniKanren.run 20 (fn q =>
+            disj [ tagso (fn g => g) (n 1, q), tagso (fn g => g) (n 2, q) ])
+          fun tagged t = List.length (List.filter
+                           (fn Pair (h, _) => h = n t | _ => false) answers)
+        in
+          Harness.check "two infinite branches both answer"
+            (tagged 1 >= 5 andalso tagged 2 >= 5 andalso tagged 1 + tagged 2 = 20)
+        end
+
+      (* ----------------------------------------------------------------- *)
       val () = Harness.section "relational membero"
       val () = checkTerms "membero over (1 2 3)"
                  ([n 1, n 2, n 3],
