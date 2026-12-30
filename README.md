@@ -220,7 +220,7 @@ examples/
   demo.sml         appendo (both directions), membero, a constraint puzzle
 test/
   harness.sml      shared assertion harness
-  test.sml         34-check suite (canonical miniKanren results)
+  test.sml         38-check suite (canonical miniKanren results)
   entry.sml / main.sml
 tools/polybuild    Poly/ML build wrapper
 ```
@@ -242,11 +242,12 @@ tools/polybuild    Poly/ML build wrapper
 
 ## Tests
 
-34 deterministic checks anchored on canonical miniKanren / *Reasoned Schemer*
+38 deterministic checks anchored on canonical miniKanren / *Reasoned Schemer*
 results: unification and the occurs-check (`x = (x . y)` rejected); `run*`/
 `fresh`/reification (`_.0`, `_.1`); `conde` interleaving order; relational
 `appendo` (all splits of `(1 2 3)`, deterministic forward concat, productivity
-over an infinite answer stream) and `membero`; disequality (`=/=`) pruning;
+over an infinite answer stream) and `membero`; fairness between looping and
+answering branches; disequality (`=/=`) pruning;
 `symbolo`/`numbero` filtering plus their conflict; and `absento` occurrence
 checks. `make all-tests` verifies identical output under both compilers.
 

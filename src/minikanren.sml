@@ -211,10 +211,13 @@ struct
   val succeed : goal = fn st => Stream.singleton st
   val fail    : goal = fn _  => Stream.empty
 
+  (* The body is suspended, so a relation that recurs under [fresh] gives the
+     other branches of a [disj] their turn before it goes on. *)
   fun fresh (f : term -> goal) : goal =
     fn ({ sub, ctr, diseq, symC, numC, absC } : state) =>
-      f (Var ctr) { sub = sub, ctr = ctr + 1, diseq = diseq,
-                    symC = symC, numC = numC, absC = absC }
+      Stream.delay (fn () =>
+        f (Var ctr) { sub = sub, ctr = ctr + 1, diseq = diseq,
+                      symC = symC, numC = numC, absC = absC })
 
   fun conj [] = succeed
     | conj [g] = g
